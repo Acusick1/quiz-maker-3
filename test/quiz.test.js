@@ -29,3 +29,13 @@ test('only the quizmaster copy marks answers', () => {
 test('refuses duplicate ids', () => {
   assert.throws(() => loadBank([q(1, 'a'), q(1, 'b')]), /Duplicate/);
 });
+
+test('the right answer is not always A', () => {
+  const many = loadBank(Array.from({ length: 20 }, (_, i) => ({ ...q(i + 1, 'a'), wrong: ['w1', 'w2', 'w3'] })));
+  const quiz = buildQuiz(many, { count: 20 });
+  assert.notDeepEqual(new Set(quiz.map((x) => x.correct)), new Set([0]));
+  for (const x of quiz) {
+    assert.equal(x.choices[x.correct], 'yes');
+    assert.deepEqual([...x.choices].sort(), ['w1', 'w2', 'w3', 'yes']);
+  }
+});
