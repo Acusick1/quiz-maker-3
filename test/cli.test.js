@@ -20,8 +20,10 @@ test('without the flag the shuffle number is 1', () => {
   assert.equal(cli('--count', '10').stdout, cli('--count', '10', '--shuffle', '1').stdout);
 });
 
-test('a shuffle that is not a whole number is refused', () => {
-  const result = cli('--shuffle', 'abc');
-  assert.equal(result.status, 1);
-  assert.match(result.stderr, /Shuffle must be a whole number/);
-});
+for (const bad of ['abc', '', '1.5', '1e3', '0x10', '4294967296']) {
+  test(`a shuffle of ${JSON.stringify(bad)} is refused`, () => {
+    const result = cli(`--shuffle=${bad}`);
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /Shuffle must be a whole number from 0 to 4294967295/);
+  });
+}
